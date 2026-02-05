@@ -19,6 +19,8 @@ public class SpinningCubesScene : IScene
     {
         _rotationAngle = 0f;
         _cubeMesh = Mesh3D.CreateCube(2.0f);
+        Console.WriteLine($"Cube mesh has {_cubeMesh.Triangles.Length} triangles");
+        Console.WriteLine($"Backface culling enabled: {_cubeMesh.EnableBackfaceCulling}");
         _frameCount = 0;
         _fpsTimer = 0;
         _currentFps = 0;
@@ -95,6 +97,7 @@ public class SpinningCubesScene : IScene
         
         // Draw FPS counter
         renderer2D.DrawText(10, 10, $"FPS: {_currentFps}", 0xFF00FF00);
+        renderer2D.DrawText(10, 30, $"Backface Culling: {_cubeMesh.EnableBackfaceCulling}", 0xFF00FF00);
     }
 
     public void OnResize(int width, int height)

@@ -3,21 +3,23 @@ using System;
 namespace SilkNet2DEngine;
 
 /// <summary>
-/// Represents a 3D mesh with vertices and edges
+/// Represents a 3D mesh with vertices and triangles
 /// </summary>
 public class Mesh3D
 {
     public Vec3[] Vertices { get; set; }
-    public (int, int)[] Edges { get; set; }
+    public (int, int, int)[] Triangles { get; set; }
+    public bool EnableBackfaceCulling { get; set; }
 
-    public Mesh3D(Vec3[] vertices, (int, int)[] edges)
+    public Mesh3D(Vec3[] vertices, (int, int, int)[] triangles, bool enableBackfaceCulling = true)
     {
         Vertices = vertices;
-        Edges = edges;
+        Triangles = triangles;
+        EnableBackfaceCulling = enableBackfaceCulling;
     }
 
     /// <summary>
-    /// Creates a cube mesh centered at origin with specified size
+    /// Creates a cube mesh centered at origin with specified size (12 triangles - 2 per face)
     /// </summary>
     public static Mesh3D CreateCube(float size = 1.0f)
     {
@@ -35,21 +37,27 @@ public class Mesh3D
             new Vec3(-half,  half,  half)  // 7: front-top-left
         };
 
-        (int, int)[] edges = new (int, int)[]
+        (int, int, int)[] triangles = new (int, int, int)[]
         {
-            // Back face
-            (0, 1), (1, 2), (2, 3), (3, 0),
-            // Front face
-            (4, 5), (5, 6), (6, 7), (7, 4),
-            // Connecting edges
-            (0, 4), (1, 5), (2, 6), (3, 7)
+            // Back face (z = -half)
+            (0, 1, 2), (0, 2, 3),
+            // Front face (z = +half)
+            (4, 6, 5), (4, 7, 6),
+            // Left face (x = -half)
+            (0, 3, 7), (0, 7, 4),
+            // Right face (x = +half)
+            (1, 5, 6), (1, 6, 2),
+            // Bottom face (y = -half)
+            (0, 4, 5), (0, 5, 1),
+            // Top face (y = +half)
+            (3, 2, 6), (3, 6, 7)
         };
 
-        return new Mesh3D(vertices, edges);
+        return new Mesh3D(vertices, triangles);
     }
 
     /// <summary>
-    /// Creates a pyramid mesh
+    /// Creates a pyramid mesh (5 vertices, 6 triangles - 4 sides + 2 base)
     /// </summary>
     public static Mesh3D CreatePyramid(float size = 1.0f)
     {
@@ -64,19 +72,22 @@ public class Mesh3D
             new Vec3(-half, -half,  half)  // 4: base corner
         };
 
-        (int, int)[] edges = new (int, int)[]
+        (int, int, int)[] triangles = new (int, int, int)[]
         {
-            // Base square
-            (1, 2), (2, 3), (3, 4), (4, 1),
-            // Edges to apex
-            (0, 1), (0, 2), (0, 3), (0, 4)
+            // Base (2 triangles)
+            (1, 2, 3), (1, 3, 4),
+            // Side faces (4 triangles)
+            (0, 2, 1), // back face
+            (0, 3, 2), // right face
+            (0, 4, 3), // front face
+            (0, 1, 4)  // left face
         };
 
-        return new Mesh3D(vertices, edges);
+        return new Mesh3D(vertices, triangles);
     }
 
     /// <summary>
-    /// Creates a diamond/octahedron mesh
+    /// Creates a diamond/octahedron mesh (6 vertices, 8 triangles)
     /// </summary>
     public static Mesh3D CreateDiamond(float size = 1.0f)
     {
@@ -92,16 +103,20 @@ public class Mesh3D
             new Vec3(0, -half, 0)          // 5: bottom apex
         };
 
-        (int, int)[] edges = new (int, int)[]
+        (int, int, int)[] triangles = new (int, int, int)[]
         {
-            // Top pyramid
-            (0, 1), (0, 2), (0, 3), (0, 4),
-            // Middle ring
-            (1, 2), (2, 3), (3, 4), (4, 1),
-            // Bottom pyramid
-            (5, 1), (5, 2), (5, 3), (5, 4)
+            // Top pyramid (4 triangles)
+            (0, 2, 1), // top-back-left
+            (0, 3, 2), // top-back-right
+            (0, 4, 3), // top-front-right
+            (0, 1, 4), // top-front-left
+            // Bottom pyramid (4 triangles)
+            (5, 1, 2), // bottom-back-left
+            (5, 2, 3), // bottom-back-right
+            (5, 3, 4), // bottom-front-right
+            (5, 4, 1)  // bottom-front-left
         };
 
-        return new Mesh3D(vertices, edges);
+        return new Mesh3D(vertices, triangles);
     }
 }
